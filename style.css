@@ -125,3 +125,4 @@ details{transition:border-color .2s,box-shadow .2s}details:hover{border-color:va
 
 /* Consulta de viabilidade: comprovante e localização fixa */
 .upload-box{grid-column:1/-1;padding:14px;border:1px solid #34527e;border-radius:14px;background:rgba(9,24,49,.72);margin:4px 0}.upload-box label{display:block;color:#eaf4ff;margin-bottom:6px}.upload-box p{font-size:.9rem;color:#b8c9e6;margin:4px 0 10px;line-height:1.5}.upload-box input[type=file],.upload-box input[type=url]{width:100%;max-width:100%;box-sizing:border-box}.upload-box small{display:block;color:#9dd7ef;margin-top:6px;overflow-wrap:anywhere}
+.privacy-consent{display:block;margin:14px 0;padding:12px;border:1px solid rgba(120,180,255,.28);border-radius:12px;font-size:.92rem;line-height:1.5}.privacy-consent input{width:auto;margin-right:8px}.privacy-consent a{color:inherit;text-decoration:underline}
