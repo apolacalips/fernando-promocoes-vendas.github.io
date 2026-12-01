@@ -122,3 +122,6 @@ details{transition:border-color .2s,box-shadow .2s}details:hover{border-color:va
 #luna-form{align-items:center}
 @keyframes lunaPulse{50%{box-shadow:0 0 0 6px #ff718b30}}
 @media(max-width:480px){#luna-form{gap:6px;padding:8px}#luna-mic{min-width:42px;padding:8px}#luna-send{padding:10px 11px}}
+
+/* Consulta de viabilidade: comprovante e localização fixa */
+.upload-box{grid-column:1/-1;padding:14px;border:1px solid #34527e;border-radius:14px;background:rgba(9,24,49,.72);margin:4px 0}.upload-box label{display:block;color:#eaf4ff;margin-bottom:6px}.upload-box p{font-size:.9rem;color:#b8c9e6;margin:4px 0 10px;line-height:1.5}.upload-box input[type=file],.upload-box input[type=url]{width:100%;max-width:100%;box-sizing:border-box}.upload-box small{display:block;color:#9dd7ef;margin-top:6px;overflow-wrap:anywhere}
