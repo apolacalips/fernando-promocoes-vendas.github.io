@@ -30,14 +30,15 @@
 <footer><div><b>fernando.promocoes.vendas</b><br>Internet fibra óptica e TV online em vários estados do Brasil. WhatsApp (61) 98126-1223.<br><br><a href="#" id="ad">Área do administrador</a></div></footer>
 
 <div id="luna-panel" role="dialog" aria-label="Atendimento com Luna" aria-modal="false">
-  <div id="luna-head"><strong>🌙 Luna | Atendimento virtual</strong><button id="luna-close" type="button" aria-label="Fechar chat">✕</button></div>
+  <div id="luna-head"><strong>🌙 Luna | Atendimento virtual</strong><button id="luna-voice-toggle" type="button" aria-pressed="true" title="Ativar ou desativar voz">🔊</button><button id="luna-close" type="button" aria-label="Fechar chat">✕</button></div>
   <div id="luna-messages" aria-live="polite">
     <div class="luna-msg bot">Olá! Eu sou a Luna, assistente da Fernando Promoções e Vendas. 😊
 Posso ajudar com informações sobre internet fibra óptica e TV online. O que você gostaria de saber?</div>
   </div>
-  <div id="luna-status"></div>
+  <div id="luna-status" aria-live="polite"></div>
   <form id="luna-form">
-    <input id="luna-input" type="text" maxlength="1000" autocomplete="off" placeholder="Digite sua mensagem..." aria-label="Sua mensagem">
+    <button id="luna-mic" type="button" aria-label="Começar conversa por voz" title="Falar com a Luna">🎙️</button>
+    <input id="luna-input" type="text" maxlength="1000" autocomplete="off" placeholder="Digite ou fale com a Luna..." aria-label="Sua mensagem">
     <button id="luna-send" type="submit">Enviar</button>
   </form>
 </div>

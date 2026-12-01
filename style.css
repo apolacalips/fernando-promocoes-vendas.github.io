@@ -111,3 +111,14 @@ details{transition:border-color .2s,box-shadow .2s}details:hover{border-color:va
 #luna-send{padding:10px 14px}
 #luna-status{padding:0 12px 8px;color:#93a4c8;font-size:.78rem;min-height:18px}
 @media(max-width:480px){#luna-panel{right:8px;bottom:138px;width:calc(100vw - 16px);height:min(65dvh,520px)}#luna-launch{right:12px;bottom:82px}}
+
+
+/* Luna Voz — controles de conversa por voz, sem API externa de áudio */
+#luna-mic,#luna-voice-toggle{flex:none;border:1px solid #22d3ee88;background:#10264a;color:#e8f0ff;border-radius:12px;padding:9px 12px;box-shadow:none;cursor:pointer}
+#luna-mic{font-size:1.1rem;min-width:44px}
+#luna-mic.is-listening{background:#8b1e35;border-color:#ff718b;animation:lunaPulse 1.1s ease-in-out infinite}
+#luna-mic:disabled{opacity:.45;cursor:not-allowed}
+#luna-voice-toggle{padding:5px 9px;border-radius:10px}
+#luna-form{align-items:center}
+@keyframes lunaPulse{50%{box-shadow:0 0 0 6px #ff718b30}}
+@media(max-width:480px){#luna-form{gap:6px;padding:8px}#luna-mic{min-width:42px;padding:8px}#luna-send{padding:10px 11px}}

@@ -1,0 +1,29 @@
+LUNA VOZ — PACOTE DE ATUALIZAÇÃO
+================================
+
+O que foi incluído:
+- Botão de microfone no chat da Luna.
+- Reconhecimento de fala em português brasileiro, quando suportado pelo navegador.
+- Resposta falada usando a síntese de voz nativa do navegador.
+- Controle para ligar/desligar a voz.
+- Mantidos os arquivos e recursos anteriores do site.
+
+TESTE:
+1. Extraia todos os arquivos deste ZIP para uma mesma pasta.
+2. Abra teste-luna-voz.html no Google Chrome atualizado.
+3. Clique em "Fale com a Luna".
+4. Permita o acesso ao microfone quando o navegador solicitar.
+5. Toque no botão 🎙️, fale uma pergunta e aguarde a resposta.
+
+PUBLICAÇÃO:
+- Faça backup da versão atual do repositório.
+- Envie os arquivos atualizados mantendo a estrutura e os nomes.
+- O index.html é a página principal do site.
+- teste-luna-voz.html é somente uma cópia para pré-visualização.
+
+IMPORTANTE SOBRE CUSTOS E LIMITAÇÕES:
+- A captura de voz e a voz sintetizada usam recursos do navegador; não foi adicionada API de voz paga.
+- O reconhecimento de fala não é suportado em todos os navegadores e pode depender de serviços do próprio navegador.
+- A voz feminina exata varia conforme as vozes instaladas no dispositivo; não é possível garantir a mesma voz do modo de voz do ChatGPT.
+- As respostas inteligentes continuam dependendo do Worker já configurado no projeto. Este pacote não comprova que o Worker ou o provedor de IA por trás dele seja gratuito. Se o Worker usar uma API cobrada, as respostas poderão gerar custos.
+- O microfone só começa após o visitante tocar no botão; não há gravação automática ao entrar no site.

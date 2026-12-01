@@ -102,7 +102,7 @@ function tvInit(){var l=$("#tvtabs");if(!l)return;l.innerHTML=TV.map(function(x,
 var _r=render;render=function(){_r();tvInit()};tvInit();
 document.addEventListener("click",function(e){var t=e.target.closest("[data-tv]");if(t)showTv(+t.dataset.tv)});
 
-/* ===== Integração do chat Luna com Cloudflare Worker ===== */
+/* ===== Luna: chat + conversa por voz gratuita no navegador ===== */
 (function(){
   var endpoint = "https://luna-agente-site.fernandodjmp3.workers.dev";
   var panel = document.getElementById("luna-panel");
@@ -113,7 +113,14 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-tv]"
   var messagesBox = document.getElementById("luna-messages");
   var status = document.getElementById("luna-status");
   var send = document.getElementById("luna-send");
+  var mic = document.getElementById("luna-mic");
+  var voiceToggle = document.getElementById("luna-voice-toggle");
   var history = [];
+  var voiceEnabled = true;
+  var voiceRequest = false;
+  var recognition = null;
+  var listening = false;
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   function addMessage(role, text){
     var el = document.createElement("div");
@@ -123,14 +130,124 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-tv]"
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }
 
+  function chooseVoice(){
+    if(!window.speechSynthesis) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    var pt = voices.filter(function(v){ return /^pt[-_]BR$/i.test(v.lang || ""); });
+    if(!pt.length) pt = voices.filter(function(v){ return /^pt/i.test(v.lang || ""); });
+    if(!pt.length) return null;
+    var preferred = pt.filter(function(v){
+      return /female|feminina|luciana|francisca|maria|google português/i.test(v.name || "");
+    });
+    return preferred[0] || pt[0];
+  }
+
+  function speak(text){
+    if(!voiceEnabled || !window.speechSynthesis || !text) return;
+    try{
+      window.speechSynthesis.cancel();
+      var utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "pt-BR";
+      utterance.rate = 0.96;
+      utterance.pitch = 1.08;
+      var voice = chooseVoice();
+      if(voice) utterance.voice = voice;
+      window.speechSynthesis.speak(utterance);
+    }catch(e){}
+  }
+
+  function stopListening(){
+    if(recognition && listening){
+      try{ recognition.stop(); }catch(e){}
+    }
+    listening = false;
+    if(mic){
+      mic.classList.remove("is-listening");
+      mic.textContent = "🎙️";
+      mic.setAttribute("aria-label","Começar conversa por voz");
+    }
+  }
+
   function toggle(open){
     panel.classList.toggle("open", open);
     launch.setAttribute("aria-expanded", open ? "true" : "false");
     if(open) input.focus();
+    else {
+      stopListening();
+      if(window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+  }
+
+  function submitRecognizedText(text){
+    input.value = text;
+    voiceRequest = true;
+    if(form.requestSubmit) form.requestSubmit();
+    else form.dispatchEvent(new Event("submit", {bubbles:true,cancelable:true}));
+  }
+
+  function startListening(){
+    if(!SpeechRecognition){
+      status.textContent = "Seu navegador não oferece reconhecimento de voz. Use o Google Chrome atualizado ou digite sua mensagem.";
+      return;
+    }
+    if(listening){ stopListening(); return; }
+    try{
+      recognition = new SpeechRecognition();
+      recognition.lang = "pt-BR";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = function(){
+        listening = true;
+        mic.classList.add("is-listening");
+        mic.textContent = "⏹";
+        mic.setAttribute("aria-label","Parar gravação");
+        status.textContent = "Estou ouvindo. Pode falar...";
+      };
+      recognition.onresult = function(event){
+        var transcript = event.results && event.results[0] && event.results[0][0]
+          ? event.results[0][0].transcript.trim() : "";
+        if(transcript){
+          status.textContent = "Entendi: " + transcript;
+          submitRecognizedText(transcript);
+        } else {
+          status.textContent = "Não consegui entender. Tente novamente.";
+        }
+      };
+      recognition.onerror = function(event){
+        var msg = event.error === "not-allowed" || event.error === "service-not-allowed"
+          ? "Permita o acesso ao microfone nas configurações do navegador."
+          : event.error === "no-speech" ? "Não detectei fala. Toque no microfone e tente novamente."
+          : "Não foi possível reconhecer sua voz. Você pode digitar a mensagem.";
+        status.textContent = msg;
+        listening = false;
+        mic.classList.remove("is-listening");
+        mic.textContent = "🎙️";
+      };
+      recognition.onend = function(){
+        listening = false;
+        mic.classList.remove("is-listening");
+        mic.textContent = "🎙️";
+        mic.setAttribute("aria-label","Começar conversa por voz");
+      };
+      recognition.start();
+    }catch(error){
+      status.textContent = "Não consegui iniciar o microfone. Confira a permissão do navegador.";
+      stopListening();
+    }
   }
 
   launch.addEventListener("click", function(){ toggle(!panel.classList.contains("open")); });
   close.addEventListener("click", function(){ toggle(false); });
+  if(mic) mic.addEventListener("click", startListening);
+  if(voiceToggle) voiceToggle.addEventListener("click", function(){
+    voiceEnabled = !voiceEnabled;
+    voiceToggle.textContent = voiceEnabled ? "🔊" : "🔇";
+    voiceToggle.setAttribute("aria-pressed", voiceEnabled ? "true" : "false");
+    voiceToggle.title = voiceEnabled ? "Desativar voz" : "Ativar voz";
+    if(!voiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    status.textContent = voiceEnabled ? "Voz da Luna ativada." : "Voz da Luna desativada.";
+  });
 
   form.addEventListener("submit", async function(event){
     event.preventDefault();
@@ -142,6 +259,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-tv]"
     history.push({role:"user", text:text});
     history = history.slice(-10);
     send.disabled = true;
+    if(mic) mic.disabled = true;
     status.textContent = "Luna está respondendo...";
     try{
       var response = await fetch(endpoint, {
@@ -160,12 +278,21 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-tv]"
       history.push({role:"model", text:reply});
       history = history.slice(-10);
       status.textContent = "";
+      if(voiceRequest) speak(reply);
     }catch(error){
-      status.textContent = "Não foi possível conectar à Luna. Tente novamente ou fale pelo WhatsApp.";
-      addMessage("model", "No momento não consegui acessar o atendimento automático. Você pode falar com a equipe pelo WhatsApp: https://wa.me/5561981261223");
+      status.textContent = "Não foi possível conectar ao serviço de respostas. Tente novamente ou fale pelo WhatsApp.";
+      var fallback = "No momento não consegui acessar o atendimento automático. Você pode falar com a equipe pelo WhatsApp, no número 61 98126-1223.";
+      addMessage("model", fallback);
+      if(voiceRequest) speak(fallback);
     }finally{
+      voiceRequest = false;
       send.disabled = false;
+      if(mic) mic.disabled = false;
       input.focus();
     }
   });
+
+  if(window.speechSynthesis){
+    window.speechSynthesis.onvoiceschanged = function(){ chooseVoice(); };
+  }
 })();
